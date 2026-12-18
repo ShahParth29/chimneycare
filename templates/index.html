@@ -269,9 +269,11 @@
           <div style="font-size: 0.85rem; color: var(--orange-300); font-weight: 600;">{{ amc.name }}</div>
           <div style="display: flex; align-items: baseline; gap: 8px; margin: 6px 0;">
             <strong style="font-size: 1.4rem; color: var(--cream-100);">₹{{ "{:,.0f}".format(amc.offer_price) }}</strong>
+            {% if amc.regular_price > amc.offer_price %}
             <span style="text-decoration: line-through; color: var(--steel-400); font-size: 0.9rem;">₹{{ "{:,.0f}".format(amc.regular_price) }}</span>
+            {% endif %}
           </div>
-          <small style="color: var(--steel-300);">12 months • {{ amc.visits_included }} visit{{ 's' if amc.visits_included != 1 else '' }}</small>
+          <small style="color: var(--steel-300);">12 months • {{ amc.service_breakdown }}</small>
         </div>
         {% endfor %}
       </div>
@@ -308,14 +310,14 @@
               <span style="font-size: 0.95rem; text-decoration: line-through; color: var(--steel-400); font-weight: 400;">₹{{ "{:,.0f}".format(plan.regular_price) }}</span>
               {% endif %}
             </div>
-            <div class="plan-card__duration">{{ plan.validity_months }} months validity • {{ plan.visits_included }} service visit{{ 's' if plan.visits_included != 1 else '' }} included</div>
+            <div class="plan-card__duration">{{ plan.validity_months }} months validity • {{ plan.service_breakdown }}</div>
             <a href="{{ url_for('services.book_service', type='amc', plan_id=plan.id) }}" class="btn btn--primary btn--sm btn--full">Subscribe Plan</a>
           </div>
           {% else %}
           <div class="plan-card" style="padding: var(--space-lg);">
-            <div class="plan-card__tier">Standard AMC (12 Months)</div>
-            <div class="plan-card__price">₹{{ "{:,.0f}".format(pricing.amc_catalog[1].active_price) }}</div>
-            <div class="plan-card__duration">12 months • 2 Deep Clean Visits</div>
+            <div class="plan-card__tier">Basic AMC (2 Services)</div>
+            <div class="plan-card__price">₹{{ "{:,.0f}".format(pricing.amc_catalog[0].active_price) }}</div>
+            <div class="plan-card__duration">12 months • {{ pricing.amc_catalog[0].service_breakdown }}</div>
             <a href="{{ url_for('services.amc_plans') }}" class="btn btn--primary btn--sm btn--full">Explore Plans</a>
           </div>
           {% endfor %}

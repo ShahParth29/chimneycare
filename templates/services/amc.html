@@ -49,10 +49,10 @@
           {{ pricing.offer_name }} (Regular ₹{{ "{:,.0f}".format(plan.regular_price) }})
         </div>
         {% endif %}
-        <div class="plan-card__duration">{{ plan.visits_included }} service visit{{ 's' if plan.visits_included != 1 else '' }} included • 12-month validity</div>
+        <div class="plan-card__duration">{{ plan.service_breakdown }} • 12-month validity</div>
         
         <ul class="plan-card__features">
-          <li>{{ plan.visits_included }} scheduled cleaning visit{{ 's' if plan.visits_included != 1 else '' }}</li>
+          <li>{{ plan.service_breakdown }}</li>
           <li>Valid for 12 months from activation</li>
           <li>Labour charges included in plan price</li>
           <li>Filter &amp; motor servicing</li>

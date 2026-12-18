@@ -88,11 +88,11 @@
                     data-name="{{ plan.display_name or plan.tier }}"
                     data-price="{{ plan.active_price | int }}"
                     data-regular="{{ plan.regular_price | int }}"
-                    data-visits="{{ plan.visits_included }}"
+                    data-visits="{{ plan.service_breakdown }}"
                     {% if plan_id == plan.id %}selected{% endif %}>
               {{ plan.display_name or plan.tier }} — ₹{{ "{:,.0f}".format(plan.active_price) }}
-              {% if plan.offer_active %}(Reg ₹{{ "{:,.0f}".format(plan.regular_price) }}){% endif %}
-              / 12 months ({{ plan.visits_included }} visit{{ 's' if plan.visits_included != 1 else '' }})
+              {% if plan.offer_active and plan.regular_price > plan.active_price %}(Reg ₹{{ "{:,.0f}".format(plan.regular_price) }}){% endif %}
+              / 12 months ({{ plan.service_breakdown }})
             </option>
             {% endfor %}
           </select>
@@ -198,7 +198,7 @@ function updateBookingSummary() {
       const price = Number(opt.dataset.price || 0);
       const reg = Number(opt.dataset.regular || 0);
       titleEl.textContent = opt.dataset.name + ' (12 Months)';
-      subEl.textContent = opt.dataset.visits + ' included visits • Valid 12 months from today';
+      subEl.textContent = opt.dataset.visits + ' • Valid 12 months from today';
       amountEl.textContent = '₹' + price.toLocaleString('en-IN');
       regEl.textContent = (PRICING_DATA.offerActive && reg > price)
         ? 'Regular: ₹' + reg.toLocaleString('en-IN') : '';

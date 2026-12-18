@@ -30,33 +30,42 @@ CLEANING_SERVICES = {
 AMC_CATALOG = [
     {
         "key": "basic_amc",
-        "name": "Basic AMC",
-        "legacy_tiers": ("basic amc", "basic care"),
+        "name": "Basic AMC (2 Services)",
+        "legacy_tiers": ("basic amc", "basic amc (2 services)", "basic care", "2-service amc"),
         "duration_months": 12,
-        "visits_included": 1,
-        "offer_price": 1699.0,
-        "regular_price": 1799.0,
-        "description": "12-month AMC validity with 1 scheduled deep cleaning visit, filter wash, motor check, and grease trap cleaning.",
+        "visits_included": 2,
+        "deep_visits": 1,
+        "normal_visits": 1,
+        "service_breakdown": "1 Deep Cleaning + 1 Normal Cleaning",
+        "offer_price": 2499.0,
+        "regular_price": 2499.0,
+        "description": "12-month AMC validity with 2 scheduled visits (1 Deep Cleaning + 1 Normal Cleaning), filter wash, motor check, and priority booking.",
     },
     {
         "key": "standard_amc",
-        "name": "Standard AMC",
-        "legacy_tiers": ("standard amc", "standard protection"),
+        "name": "Standard AMC (3 Services)",
+        "legacy_tiers": ("standard amc", "standard amc (3 services)", "standard protection", "3-service amc"),
         "duration_months": 12,
-        "visits_included": 2,
-        "offer_price": 2399.0,
-        "regular_price": 2499.0,
-        "description": "12-month AMC validity with 2 scheduled cleaning visits, motor lubrication, duct inspection, and priority booking.",
+        "visits_included": 3,
+        "deep_visits": 1,
+        "normal_visits": 2,
+        "service_breakdown": "1 Deep Cleaning + 2 Normal Cleanings",
+        "offer_price": 2799.0,
+        "regular_price": 2899.0,
+        "description": "12-month AMC validity with 3 scheduled visits (1 Deep Cleaning + 2 Normal Cleanings), motor lubrication, duct inspection, and priority booking.",
     },
     {
         "key": "premium_amc",
-        "name": "Premium AMC",
-        "legacy_tiers": ("premium amc", "premium annual", "comprehensive annual"),
+        "name": "Premium AMC (4 Services)",
+        "legacy_tiers": ("premium amc", "premium amc (4 services)", "premium annual", "comprehensive annual", "4-service amc"),
         "duration_months": 12,
         "visits_included": 4,
-        "offer_price": 3199.0,
+        "deep_visits": 1,
+        "normal_visits": 3,
+        "service_breakdown": "1 Deep Cleaning + 3 Normal Cleanings",
+        "offer_price": 3299.0,
         "regular_price": 3299.0,
-        "description": "12-month AMC validity with 4 quarterly deep cleanings, 1 emergency visit, priority support, and 10% off spare parts.",
+        "description": "12-month AMC validity with 4 quarterly visits (1 Deep Cleaning + 3 Normal Cleanings), priority support, and 10% off spare parts.",
     },
 ]
 
@@ -140,12 +149,20 @@ def enrich_amc_plan(plan: dict, now: datetime | None = None) -> dict:
         regular_price = entry["regular_price"]
         display_name = entry["name"]
         validity_months = 12
+        visits_included = entry["visits_included"]
+        service_breakdown = entry["service_breakdown"]
+        deep_visits = entry["deep_visits"]
+        normal_visits = entry["normal_visits"]
     else:
         db_price = float(plan.get("price") or 0.0)
         offer_price = db_price
         regular_price = db_price
         display_name = plan.get("tier") or "AMC Plan"
         validity_months = int(plan.get("duration_months") or 12)
+        visits_included = int(plan.get("visits_included") or 1)
+        service_breakdown = f"{visits_included} scheduled cleaning visit{'s' if visits_included != 1 else ''}"
+        deep_visits = 0
+        normal_visits = visits_included
 
     pricing_info = _price_payload(display_name, offer_price, regular_price, offer_active)
     enriched.update({
@@ -153,9 +170,13 @@ def enrich_amc_plan(plan: dict, now: datetime | None = None) -> dict:
         "offer_price": pricing_info["offer_price"],
         "regular_price": pricing_info["regular_price"],
         "active_price": pricing_info["active_price"],
-        "offer_active": offer_active,
+        "offer_active": offer_active and (regular_price > offer_price),
         "savings": pricing_info["savings"],
         "validity_months": validity_months,
+        "visits_included": visits_included,
+        "service_breakdown": service_breakdown,
+        "deep_visits": deep_visits,
+        "normal_visits": normal_visits,
     })
     return enriched
 
