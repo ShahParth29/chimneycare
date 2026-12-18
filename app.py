@@ -6,7 +6,7 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
 logger = logging.getLogger("chimneycare.app")
 
-from flask import Flask, render_template, session, request, jsonify
+from flask import Flask, render_template, session, request, jsonify, send_from_directory
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from flask_limiter import Limiter
 from security_defense import init_security_defense, get_real_client_ip
@@ -53,6 +53,11 @@ def sitemap():
     res = app.response_class(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>', mimetype="application/xml")
     res.headers["Cache-Control"] = "public, max-age=3600"
     return res
+
+@app.route("/favicon.ico")
+@limiter.exempt
+def favicon():
+    return send_from_directory(os.path.join(app.root_path, "static", "images"), "favicon.ico", mimetype="image/vnd.microsoft.icon")
 
 @app.route("/robots.txt")
 @limiter.exempt
