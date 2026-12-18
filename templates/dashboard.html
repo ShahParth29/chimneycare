@@ -35,6 +35,38 @@
       </a>
     </div>
 
+    <!-- AMC Subscriptions Tracking -->
+    {% if amc_summaries %}
+    <div style="background: white; border-radius: var(--border-radius-lg); border: 1px solid var(--cream-300); margin-bottom: var(--space-xl);">
+      <div style="padding: var(--space-lg) var(--space-xl); border-bottom: 1px solid var(--cream-200); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+        <div>
+          <h3 style="font-size: 1.1rem; margin: 0;">My AMC Subscriptions</h3>
+          <small style="color: var(--steel-400);">Included services must be scheduled and completed within the 12-month validity period.</small>
+        </div>
+        <a href="{{ url_for('services.amc_plans') }}" class="btn btn--sm btn--outline">View AMC Plans</a>
+      </div>
+      <div style="padding: var(--space-lg) var(--space-xl); display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-md);">
+        {% for amc in amc_summaries %}
+        <div style="border: 1px solid var(--cream-300); border-radius: var(--border-radius); padding: var(--space-md); background: var(--cream-100);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <strong>{{ amc.plan_name }}</strong>
+            <span class="badge {% if amc.status == 'Active' %}badge--confirmed{% elif amc.status == 'Expired' %}badge--cancelled{% else %}badge--completed{% endif %}">{{ amc.status }}</span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--charcoal-700); line-height: 1.6;">
+            <div><strong>AMC ID:</strong> {{ amc.order_id }}</div>
+            <div><strong>Activated:</strong> {{ amc.activation_date }}</div>
+            <div><strong>Expires:</strong> {{ amc.expiry_date }}</div>
+            <div><strong>Included Services:</strong> {{ amc.total_services }} | <strong>Completed:</strong> {{ amc.completed_services }} | <strong>Remaining:</strong> {{ amc.remaining_services }}</div>
+          </div>
+          {% if amc.can_book_visit %}
+          <a href="{{ url_for('services.book_service', type='amc_visit', amc_ref=amc.order_id) }}" class="btn btn--primary btn--sm" style="margin-top: var(--space-sm);">Book AMC Visit</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
     <!-- Recent Bookings -->
     <div style="background: white; border-radius: var(--border-radius-lg); border: 1px solid var(--cream-300); margin-bottom: var(--space-xl);">
       <div style="padding: var(--space-lg) var(--space-xl); border-bottom: 1px solid var(--cream-200); display: flex; justify-content: space-between; align-items: center;">

@@ -32,3 +32,6 @@ desktop.ini
 
 # Uploads (managed via Supabase Storage)
 uploads/
+
+# Database backups (contain customer data)
+backups/

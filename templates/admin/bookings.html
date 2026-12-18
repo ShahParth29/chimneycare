@@ -39,8 +39,13 @@
         <td>
           {% if b.type == 'amc' %}
             <span class="badge badge--placed">AMC Contract</span>
+          {% elif b.type == 'cleaning' %}
+            <span class="badge badge--confirmed">AMC Visit</span>
           {% else %}
-            <span class="badge badge--processing">One-Time Deep Clean</span>
+            <span class="badge badge--processing">Cleaning Service</span>
+          {% endif %}
+          {% if b.notes %}
+          <br><small style="color: var(--steel-400);">{{ b.notes[:45] }}{% if b.notes|length > 45 %}...{% endif %}</small>
           {% endif %}
         </td>
         <td>

@@ -1,14 +1,19 @@
 from supabase_client import get_admin_client
+from pricing import AMC_CATALOG
 
 def seed():
     sb = get_admin_client()
     print("Seeding initial data into Supabase...")
 
-    for p in [
-        {"tier": "Basic Care", "duration_months": 3, "visits_included": 1, "price": 899.0, "description": "Essential quarterly deep cleaning and grease filter inspection.", "active": True},
-        {"tier": "Standard Protection", "duration_months": 6, "visits_included": 2, "price": 1599.0, "description": "Bi-annual comprehensive servicing including motor lubrication and duct check.", "active": True},
-        {"tier": "Comprehensive Annual", "duration_months": 12, "visits_included": 4, "price": 2799.0, "description": "Quarterly deep cleanings, unlimited emergency support, and 10% discount on spare parts.", "active": True}
-    ]:
+    for entry in AMC_CATALOG:
+        p = {
+            "tier": entry["name"],
+            "duration_months": entry["duration_months"],
+            "visits_included": entry["visits_included"],
+            "price": entry["regular_price"],
+            "description": entry["description"],
+            "active": True,
+        }
         if not sb.table("amc_plans").select("id").eq("tier", p["tier"]).execute().data:
             sb.table("amc_plans").insert(p).execute()
             print(f"  + AMC Plan: {p['tier']}")

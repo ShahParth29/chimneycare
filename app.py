@@ -10,6 +10,7 @@ from flask import Flask, render_template, session, request, jsonify
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from flask_limiter import Limiter
 from security_defense import init_security_defense, get_real_client_ip
+from pricing import get_pricing_context, BUSINESS_NAME
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32).hex()
@@ -62,7 +63,13 @@ def robots():
     return res
 
 @app.context_processor
-def inject_user(): return {"current_user": session.get("user")}
+def inject_user():
+    """Make current user, business name, and centralized pricing available in all templates."""
+    return {
+        "current_user": session.get("user"),
+        "business_name": BUSINESS_NAME,
+        "pricing": get_pricing_context(),
+    }
 
 def _err(code, title, msg):
     return render_template("errors/error.html", error_code=code, error_title=title, error_message=msg), code

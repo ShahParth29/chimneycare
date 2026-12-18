@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Services{% endblock %}
-{% block meta_description %}ChimneyCare professional kitchen chimney services — One-time deep cleaning (₹299 labour), AMC maintenance plans, and certified technician visits in Ahmedabad & Gujarat.{% endblock %}
+{% block title %}Services — {{ business_name }}{% endblock %}
+{% block meta_description %}ChimneyCare professional kitchen chimney services — Normal &amp; Deep cleaning, 12-month AMC maintenance plans, and certified technician visits in Ahmedabad &amp; Gujarat.{% endblock %}
 
 {% block structured_data %}
 <!-- Service Schema — Cleaning -->
@@ -8,11 +8,11 @@
 {
   "@context": "https://schema.org",
   "@type": "Service",
-  "name": "Kitchen Chimney Deep Cleaning",
-  "description": "Complete filter disassembly, chemical degreasing, motor and fan blade cleaning, oil collector tray servicing, duct and exhaust inspection, and exterior polish. Fixed labour rate of ₹299.",
+  "name": "Kitchen Chimney Cleaning",
+  "description": "Normal and Deep kitchen chimney cleaning including filter degreasing, motor and fan blade cleaning, oil collector tray servicing, duct inspection, and exterior polish.",
   "provider": {
     "@type": "LocalBusiness",
-    "name": "ChimneyCare — Sobhraj Enterprise Pvt Ltd",
+    "name": "ChimneyCare — {{ business_name }}",
     "telephone": "+91-87340-02200"
   },
   "areaServed": [
@@ -22,14 +22,8 @@
   "serviceType": "Chimney Cleaning",
   "offers": {
     "@type": "Offer",
-    "price": "699",
+    "price": "{{ pricing.cleaning_services.normal_cleaning.active_price | int }}",
     "priceCurrency": "INR",
-    "priceSpecification": {
-      "@type": "PriceSpecification",
-      "price": "699",
-      "priceCurrency": "INR",
-      "unitText": "per visit (₹499 service + ₹200 labour)"
-    },
     "availability": "https://schema.org/InStock"
   }
 }
@@ -41,10 +35,10 @@
   "@context": "https://schema.org",
   "@type": "Service",
   "name": "Chimney Annual Maintenance Contract (AMC)",
-  "description": "Scheduled deep cleaning visits with labour charges included. Available in 3-month (1 visit), 6-month (2 visits), and 12-month (4 visits) plans. Includes priority scheduling and spare parts discounts.",
+  "description": "12-month AMC plans with scheduled cleaning visits and labour charges included.",
   "provider": {
     "@type": "LocalBusiness",
-    "name": "ChimneyCare — Sobhraj Enterprise Pvt Ltd",
+    "name": "ChimneyCare — {{ business_name }}",
     "telephone": "+91-87340-02200"
   },
   "areaServed": [
@@ -54,8 +48,8 @@
   "serviceType": "Chimney Maintenance",
   "offers": {
     "@type": "AggregateOffer",
-    "lowPrice": "999",
-    "highPrice": "4999",
+    "lowPrice": "{{ pricing.amc_catalog[0].active_price | int }}",
+    "highPrice": "{{ pricing.amc_catalog[-1].active_price | int }}",
     "priceCurrency": "INR",
     "offerCount": "3"
   }
@@ -85,63 +79,65 @@
   </div>
 </section>
 
-<!-- ═══ One-Time Cleaning ═══ -->
+{% if pricing.offer_active %}
+<section style="background: var(--charcoal-800); color: var(--cream-100); padding: var(--space-md) 0; border-bottom: 2px solid var(--orange-500);">
+  <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+    <div>
+      <strong style="color: var(--orange-300);">🎉 {{ pricing.offer_headline }}</strong>
+      <span style="font-size: 0.9rem; color: var(--steel-200); margin-left: 8px;">Special offer prices apply automatically at checkout.</span>
+    </div>
+    {% if pricing.offer_end_date %}
+    <small style="color: var(--steel-300);">Ends: {{ pricing.offer_end_date }}</small>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ═══ One-Time Cleaning Services ═══ -->
 <section class="section">
   <div class="container">
-    <div class="grid-editorial">
-      <div class="reveal">
-        <span class="section__label">One-Time Service</span>
-        <h2 class="section__title">Deep chimney cleaning</h2>
-        <p class="section__desc">
-          A thorough cleaning of your kitchen chimney — filters, duct, motor housing, 
-          and exterior. We disassemble, degrease, and reassemble to factory-fresh condition.
-        </p>
-        <div style="background: var(--cream-200); border-radius: var(--border-radius); padding: var(--space-lg); margin: var(--space-lg) 0; max-width: 360px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
-            <span style="color: var(--steel-400);">Service charge</span>
-            <span style="font-weight: 600;">₹499</span>
-          </div>
-          <div style="display: flex; justify-content: space-between;">
-            <span style="color: var(--steel-400);">Labour charge</span>
-            <span style="font-weight: 600;">₹200</span>
-          </div>
-          <hr style="border: none; border-top: 1px solid var(--cream-300); margin: var(--space-sm) 0;">
-          <div style="display: flex; justify-content: space-between;">
-            <strong>Total</strong>
-            <strong style="color: var(--orange-500);">₹699</strong>
-          </div>
+    <div class="section__header text-center reveal" style="margin-bottom: var(--space-2xl);">
+      <span class="section__label">One-Time Cleaning Services</span>
+      <h2 class="section__title" style="margin: 0 auto;">Normal &amp; Deep Chimney Cleaning</h2>
+      <p class="section__desc" style="margin: var(--space-sm) auto 0;">
+        Transparent all-inclusive pricing with labour included — no hidden charges.
+      </p>
+    </div>
+
+    <div class="pricing-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); max-width: 900px; margin: 0 auto;">
+      {% for svc_key in ['normal_cleaning', 'deep_cleaning'] %}
+      {% set svc = pricing.cleaning_services[svc_key] %}
+      <div class="plan-card {% if svc_key == 'deep_cleaning' %}plan-card--featured{% endif %} reveal">
+        <div class="plan-card__tier">{{ svc.name }}</div>
+        <div class="plan-card__price">
+          ₹{{ "{:,.0f}".format(svc.active_price) }}
+          {% if svc.offer_active and svc.regular_price > svc.active_price %}
+          <span style="font-size: 1rem; text-decoration: line-through; color: var(--steel-400); font-weight: 400;">₹{{ "{:,.0f}".format(svc.regular_price) }}</span>
+          {% endif %}
+          <span>/ visit</span>
         </div>
-        <a href="{{ url_for('services.book_service', type='one_time') }}" class="btn btn--primary">Book One-Time Cleaning</a>
-      </div>
-      <div class="reveal stagger-2" style="background: var(--charcoal-800); border-radius: var(--border-radius-xl); padding: var(--space-3xl); color: var(--cream-100);">
-        <h3 style="color: var(--cream-100); margin-bottom: var(--space-lg);">What's included</h3>
-        <ul style="list-style: none; display: flex; flex-direction: column; gap: var(--space-md);">
-          <li style="display: flex; gap: var(--space-sm); align-items: flex-start;">
-            <span style="color: var(--orange-400);">✓</span>
-            <span>Complete filter removal & degreasing</span>
-          </li>
-          <li style="display: flex; gap: var(--space-sm); align-items: flex-start;">
-            <span style="color: var(--orange-400);">✓</span>
-            <span>Motor & fan blade cleaning</span>
-          </li>
-          <li style="display: flex; gap: var(--space-sm); align-items: flex-start;">
-            <span style="color: var(--orange-400);">✓</span>
-            <span>Oil collector tray servicing</span>
-          </li>
-          <li style="display: flex; gap: var(--space-sm); align-items: flex-start;">
-            <span style="color: var(--orange-400);">✓</span>
-            <span>Duct & exhaust inspection</span>
-          </li>
-          <li style="display: flex; gap: var(--space-sm); align-items: flex-start;">
-            <span style="color: var(--orange-400);">✓</span>
-            <span>Exterior wipe-down & polish</span>
-          </li>
-          <li style="display: flex; gap: var(--space-sm); align-items: flex-start;">
-            <span style="color: var(--orange-400);">✓</span>
-            <span>Performance check & report</span>
-          </li>
+        {% if svc.offer_active %}
+        <div style="font-size: 0.8rem; color: var(--orange-500); font-weight: 600; margin-bottom: var(--space-sm);">
+          {{ pricing.offer_name }} (Save ₹{{ "{:,.0f}".format(svc.savings) }})
+        </div>
+        {% endif %}
+        <p style="font-size: 0.9rem; color: var(--steel-400); margin-bottom: var(--space-lg);">{{ svc.summary }}</p>
+        <ul class="plan-card__features">
+          <li>Labour charges included</li>
+          {% if svc_key == 'normal_cleaning' %}
+          <li>Filter wash &amp; exterior wipe-down</li>
+          <li>Airflow &amp; suction check</li>
+          {% else %}
+          <li>Complete filter &amp; blower disassembly</li>
+          <li>Chemical degreasing of motor &amp; oil tray</li>
+          <li>Duct &amp; exhaust inspection</li>
+          {% endif %}
         </ul>
+        <a href="{{ url_for('services.book_service', type=svc.key) }}" class="btn btn--primary btn--full">
+          Book {{ svc.name }} (₹{{ "{:,.0f}".format(svc.active_price) }})
+        </a>
       </div>
+      {% endfor %}
     </div>
   </div>
 </section>
@@ -153,32 +149,34 @@
       <span class="section__label">Annual Maintenance Contracts</span>
       <h2 class="section__title" style="margin: 0 auto;">Plans tailored to your usage.</h2>
       <p class="section__desc" style="margin: var(--space-md) auto 0;">
-        Save more with scheduled maintenance. Every plan includes labour charges — no surprises.
+        Every newly purchased AMC is valid for <strong>12 months</strong> from its booking/activation date. Included services must be scheduled and completed within the 12-month validity period.
       </p>
     </div>
 
     <div class="pricing-grid">
       {% for plan in amc_plans %}
       <div class="plan-card {% if loop.index == 2 %}plan-card--featured{% endif %} reveal stagger-{{ loop.index }}">
-        <div class="plan-card__tier">{{ plan.tier }}</div>
+        <div class="plan-card__tier">{{ plan.display_name or plan.tier }}</div>
         <div class="plan-card__price">
-          ₹{{ "{:,.0f}".format(plan.price) }}
-          <span>/ {{ plan.duration_months }} months</span>
+          ₹{{ "{:,.0f}".format(plan.active_price) }}
+          {% if plan.offer_active and plan.regular_price > plan.active_price %}
+          <span style="font-size: 1rem; text-decoration: line-through; color: var(--steel-400); font-weight: 400;">₹{{ "{:,.0f}".format(plan.regular_price) }}</span>
+          {% endif %}
+          <span>/ {{ plan.validity_months }} months</span>
         </div>
-        <div class="plan-card__duration">{{ plan.visits_included }} service visits included</div>
-        
+        {% if plan.offer_active %}
+        <div style="font-size: 0.8rem; color: var(--orange-500); font-weight: 600; margin-bottom: var(--space-xs);">
+          {{ pricing.offer_name }} (Regular ₹{{ "{:,.0f}".format(plan.regular_price) }})
+        </div>
+        {% endif %}
+        <div class="plan-card__duration">{{ plan.visits_included }} service visit{{ 's' if plan.visits_included != 1 else '' }} included • 12-month validity</div>
+
         <ul class="plan-card__features">
-          <li>{{ plan.visits_included }} scheduled cleaning visits</li>
+          <li>{{ plan.visits_included }} scheduled cleaning visit{{ 's' if plan.visits_included != 1 else '' }}</li>
+          <li>Valid for 12 months from activation</li>
           <li>Labour charges included</li>
-          <li>Filter & motor servicing</li>
+          <li>Filter &amp; motor servicing</li>
           <li>Priority scheduling</li>
-          {% if plan.duration_months >= 6 %}
-          <li>Free duct inspection</li>
-          {% endif %}
-          {% if plan.duration_months == 12 %}
-          <li>1 emergency visit included</li>
-          <li>10% off repair parts</li>
-          {% endif %}
         </ul>
 
         {% if plan.description %}
@@ -186,7 +184,7 @@
         {% endif %}
 
         <a href="{{ url_for('services.book_service', type='amc', plan_id=plan.id) }}" class="btn btn--primary btn--full">
-          Choose {{ plan.tier }}
+          Choose {{ plan.display_name or plan.tier }}
         </a>
       </div>
       {% else %}

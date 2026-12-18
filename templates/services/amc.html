@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}AMC Plans{% endblock %}
+{% block title %}AMC Plans — {{ business_name }}{% endblock %}
 
 {% block content %}
 <section class="page-header">
@@ -13,30 +13,50 @@
   </div>
 </section>
 
+{% if pricing.offer_active %}
+<section style="background: var(--charcoal-800); color: var(--cream-100); padding: var(--space-md) 0; border-bottom: 2px solid var(--orange-500);">
+  <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+    <div>
+      <strong style="color: var(--orange-300);">🎉 {{ pricing.offer_headline }}</strong>
+      <span style="font-size: 0.9rem; color: var(--steel-200); margin-left: 8px;">Compare offer and regular prices below.</span>
+    </div>
+    {% if pricing.offer_end_date %}
+    <small style="color: var(--steel-300);">Ends: {{ pricing.offer_end_date }}</small>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 <section class="section">
   <div class="container">
+    <div style="background: var(--cream-100); border: 1px solid var(--cream-300); border-radius: var(--border-radius-lg); padding: var(--space-md) var(--space-lg); margin-bottom: var(--space-xl); font-size: 0.9rem; color: var(--charcoal-700);">
+      <strong>12-Month Validity Policy:</strong> Every newly purchased AMC is valid for <strong>12 months</strong> from its booking/activation date. All included service visits must be scheduled and completed within the 12-month validity period.
+    </div>
+
     <div class="pricing-grid">
       {% for plan in amc_plans %}
       <div class="plan-card {% if loop.index == 2 %}plan-card--featured{% endif %} reveal stagger-{{ loop.index }}">
-        <div class="plan-card__tier">{{ plan.tier }}</div>
+        <div class="plan-card__tier">{{ plan.display_name or plan.tier }}</div>
         <div class="plan-card__price">
-          ₹{{ "{:,.0f}".format(plan.price) }}
-          <span>/ {{ plan.duration_months }} months</span>
+          ₹{{ "{:,.0f}".format(plan.active_price) }}
+          {% if plan.offer_active and plan.regular_price > plan.active_price %}
+          <span style="font-size: 1rem; text-decoration: line-through; color: var(--steel-400); font-weight: 400;">₹{{ "{:,.0f}".format(plan.regular_price) }}</span>
+          {% endif %}
+          <span>/ {{ plan.validity_months }} months</span>
         </div>
-        <div class="plan-card__duration">{{ plan.visits_included }} service visits included</div>
+        {% if plan.offer_active %}
+        <div style="font-size: 0.8rem; color: var(--orange-500); font-weight: 600; margin-bottom: var(--space-xs);">
+          {{ pricing.offer_name }} (Regular ₹{{ "{:,.0f}".format(plan.regular_price) }})
+        </div>
+        {% endif %}
+        <div class="plan-card__duration">{{ plan.visits_included }} service visit{{ 's' if plan.visits_included != 1 else '' }} included • 12-month validity</div>
         
         <ul class="plan-card__features">
-          <li>{{ plan.visits_included }} scheduled cleaning visits</li>
+          <li>{{ plan.visits_included }} scheduled cleaning visit{{ 's' if plan.visits_included != 1 else '' }}</li>
+          <li>Valid for 12 months from activation</li>
           <li>Labour charges included in plan price</li>
-          <li>Filter & motor servicing</li>
+          <li>Filter &amp; motor servicing</li>
           <li>Priority scheduling</li>
-          {% if plan.duration_months >= 6 %}
-          <li>Free duct inspection</li>
-          {% endif %}
-          {% if plan.duration_months == 12 %}
-          <li>1 emergency visit included</li>
-          <li>10% off repair parts</li>
-          {% endif %}
         </ul>
 
         {% if plan.description %}
@@ -44,7 +64,7 @@
         {% endif %}
 
         <a href="{{ url_for('services.book_service', type='amc', plan_id=plan.id) }}" class="btn btn--primary btn--full">
-          Choose {{ plan.tier }}
+          Choose {{ plan.display_name or plan.tier }}
         </a>
       </div>
       {% else %}

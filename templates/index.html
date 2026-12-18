@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Professional Kitchen Chimney Cleaning, AMC & Repair — Sobhraj Enterprise Pvt Ltd{% endblock %}
+{% block title %}Professional Kitchen Chimney Cleaning, AMC & Repair — Shobhraj Enterprise Pvt Ltd{% endblock %}
 {% block meta_description %}ChimneyCare — Certified kitchen chimney deep cleaning, fixed-rate repairs, OEM spare parts, and AMC subscriptions across Ahmedabad, Gandhinagar, and Gujarat.{% endblock %}
 
 {% block structured_data %}
@@ -9,7 +9,7 @@
 {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  "name": "ChimneyCare — Sobhraj Enterprise Pvt Ltd",
+  "name": "ChimneyCare — Shobhraj Enterprise Pvt Ltd",
   "image": "https://chimneycare.onrender.com{{ url_for('static', filename='images/hero.jpg') }}",
   "url": "https://chimneycare.onrender.com",
   "telephone": "+91-87340-02200",
@@ -139,7 +139,7 @@
     },
     "author": { "@type": "Person", "name": "Amit Trivedi" },
     "reviewRating": { "@type": "Rating", "ratingValue": "5", "bestRating": "5" },
-    "reviewBody": "Bought an Elica Filterless chimney through their marketplace with the old chimney exchange discount. Free installation was completed the next afternoon by Sobhraj Enterprise team.",
+    "reviewBody": "Bought an Elica Filterless chimney through their marketplace with the old chimney exchange discount. Free installation was completed the next afternoon by Shobhraj Enterprise Pvt Ltd team.",
     "datePublished": "2026-07-20"
   }
 ]
@@ -164,7 +164,7 @@
   <div class="hero__overlay"></div>
   <div class="hero__content">
     <div class="hero__text">
-      <div class="hero__badge">✦ Certified Kitchen Appliance Division of Sobhraj Enterprise</div>
+      <div class="hero__badge">✦ Certified Kitchen Appliance Division of Shobhraj Enterprise Pvt Ltd</div>
       <h1 class="hero__title">
         Your kitchen chimney<br>
         <span>expertly serviced.</span>
@@ -175,12 +175,13 @@
         <span style="color: var(--orange-300);">Pan-India Roadmap Active</span>
       </div>
       <p class="hero__desc">
-        From deep chemical filter degreasing to OEM motor diagnostics, ChimneyCare delivers 
-        background-verified technicians, fixed standard labour rates (₹299 cleaning / ₹350 repair), 
+        From standard &amp; deep chemical filter degreasing to OEM motor diagnostics, ChimneyCare delivers
+        background-verified technicians, transparent pricing (Normal Cleaning from ₹{{ "{:,.0f}".format(pricing.cleaning_services.normal_cleaning.active_price) }},
+        Deep Cleaning ₹{{ "{:,.0f}".format(pricing.cleaning_services.deep_cleaning.active_price) }}, repair visit ₹350),
         and genuine manufacturer parts directly to your doorstep.
       </p>
       <div class="hero__actions">
-        <a href="{{ url_for('services.services_index') }}" class="btn btn--primary btn--lg">Book Service (₹299)</a>
+        <a href="{{ url_for('services.services_index') }}" class="btn btn--primary btn--lg">Book Cleaning (From ₹{{ "{:,.0f}".format(pricing.cleaning_services.normal_cleaning.active_price) }})</a>
         <a href="{{ url_for('marketplace.marketplace_index') }}" class="btn btn--secondary btn--lg">Browse Chimneys</a>
       </div>
     </div>
@@ -214,12 +215,12 @@
       <div class="trust-item reveal stagger-1">
         <div class="trust-item__icon">🛡️</div>
         <div class="trust-item__title">Corporate Warranty</div>
-        <div class="trust-item__desc">Every service backed by Sobhraj Enterprise Pvt Ltd</div>
+        <div class="trust-item__desc">Every service backed by Shobhraj Enterprise Pvt Ltd</div>
       </div>
       <div class="trust-item reveal stagger-2">
         <div class="trust-item__icon">💰</div>
-        <div class="trust-item__title">Fixed Standard Pricing</div>
-        <div class="trust-item__desc">Fixed ₹299 deep cleaning &amp; ₹350 repair diagnostics</div>
+        <div class="trust-item__title">Transparent Pricing</div>
+        <div class="trust-item__desc">Cleaning from ₹{{ "{:,.0f}".format(pricing.cleaning_services.normal_cleaning.active_price) }} &amp; ₹350 repair diagnostics</div>
       </div>
       <div class="trust-item reveal stagger-3">
         <div class="trust-item__icon">🔧</div>
@@ -235,6 +236,50 @@
   </div>
 </section>
 
+<!-- ═══ New Year Offer 2027 / Service Pricing ═══ -->
+{% if pricing.offer_active %}
+<section class="section section--cream" id="offer-2027" style="padding-top: var(--space-2xl); padding-bottom: var(--space-2xl);">
+  <div class="container">
+    <div style="background: var(--charcoal-800); color: var(--cream-100); border-radius: var(--border-radius-xl); padding: var(--space-2xl); border: 1px solid rgba(255,255,255,0.08);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-xl);">
+        <div>
+          <span class="section__label" style="color: var(--orange-300);">Special Seasonal Pricing</span>
+          <h2 style="color: var(--cream-100); margin: 0;">{{ pricing.offer_headline }}</h2>
+          <p style="color: var(--steel-300); margin-top: var(--space-xs); font-size: 0.92rem;">
+            Compare regular &amp; offer prices below before booking. Offer prices apply automatically at checkout while active.
+            {% if pricing.offer_end_date %}<br><small>Valid until {{ pricing.offer_end_date }}</small>{% endif %}
+          </p>
+        </div>
+        <a href="{{ url_for('services.book_service') }}" class="btn btn--primary">Book Now at Offer Price</a>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-md);">
+        {% for svc in [pricing.cleaning_services.normal_cleaning, pricing.cleaning_services.deep_cleaning] %}
+        <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: var(--border-radius-lg); padding: var(--space-lg);">
+          <div style="font-size: 0.85rem; color: var(--orange-300); font-weight: 600;">{{ svc.name }}</div>
+          <div style="display: flex; align-items: baseline; gap: 8px; margin: 6px 0;">
+            <strong style="font-size: 1.4rem; color: var(--cream-100);">₹{{ "{:,.0f}".format(svc.offer_price) }}</strong>
+            <span style="text-decoration: line-through; color: var(--steel-400); font-size: 0.9rem;">₹{{ "{:,.0f}".format(svc.regular_price) }}</span>
+          </div>
+          <small style="color: var(--steel-300);">One-time service</small>
+        </div>
+        {% endfor %}
+        {% for amc in pricing.amc_catalog %}
+        <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: var(--border-radius-lg); padding: var(--space-lg);">
+          <div style="font-size: 0.85rem; color: var(--orange-300); font-weight: 600;">{{ amc.name }}</div>
+          <div style="display: flex; align-items: baseline; gap: 8px; margin: 6px 0;">
+            <strong style="font-size: 1.4rem; color: var(--cream-100);">₹{{ "{:,.0f}".format(amc.offer_price) }}</strong>
+            <span style="text-decoration: line-through; color: var(--steel-400); font-size: 0.9rem;">₹{{ "{:,.0f}".format(amc.regular_price) }}</span>
+          </div>
+          <small style="color: var(--steel-300);">12 months • {{ amc.visits_included }} visit{{ 's' if amc.visits_included != 1 else '' }}</small>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
 <!-- ═══ Services Overview ═══ -->
 <section class="section" id="services">
   <div class="container">
@@ -248,23 +293,29 @@
         </p>
         <div class="mt-xl" style="display:flex; gap:1rem; flex-wrap:wrap;">
           <a href="{{ url_for('services.amc_plans') }}" class="btn btn--primary">View AMC Plans</a>
-          <a href="{{ url_for('services.book_service', type='one_time') }}" class="btn btn--outline">Book One-Time Clean (₹299)</a>
+          <a href="{{ url_for('services.book_service', type='normal_cleaning') }}" class="btn btn--outline">Book Normal Clean (₹{{ "{:,.0f}".format(pricing.cleaning_services.normal_cleaning.active_price) }})</a>
+          <a href="{{ url_for('services.book_service', type='deep_cleaning') }}" class="btn btn--outline">Book Deep Clean (₹{{ "{:,.0f}".format(pricing.cleaning_services.deep_cleaning.active_price) }})</a>
         </div>
       </div>
       <div class="reveal stagger-2">
         <div class="pricing-grid" style="grid-template-columns: 1fr;">
           {% for plan in amc_plans[:3] %}
           <div class="plan-card {% if loop.index == 2 %}plan-card--featured{% endif %}" style="padding: var(--space-lg);">
-            <div class="plan-card__tier">{{ plan.tier }}</div>
-            <div class="plan-card__price">₹{{ "{:,.0f}".format(plan.price) }}</div>
-            <div class="plan-card__duration">{{ plan.duration_months }} months • {{ plan.visits_included }} service visits included</div>
+            <div class="plan-card__tier">{{ plan.display_name or plan.tier }}</div>
+            <div class="plan-card__price">
+              ₹{{ "{:,.0f}".format(plan.active_price) }}
+              {% if plan.offer_active and plan.regular_price > plan.active_price %}
+              <span style="font-size: 0.95rem; text-decoration: line-through; color: var(--steel-400); font-weight: 400;">₹{{ "{:,.0f}".format(plan.regular_price) }}</span>
+              {% endif %}
+            </div>
+            <div class="plan-card__duration">{{ plan.validity_months }} months validity • {{ plan.visits_included }} service visit{{ 's' if plan.visits_included != 1 else '' }} included</div>
             <a href="{{ url_for('services.book_service', type='amc', plan_id=plan.id) }}" class="btn btn--primary btn--sm btn--full">Subscribe Plan</a>
           </div>
           {% else %}
           <div class="plan-card" style="padding: var(--space-lg);">
-            <div class="plan-card__tier">Standard AMC (6 Months)</div>
-            <div class="plan-card__price">₹1,499</div>
-            <div class="plan-card__duration">6 months • 2 Deep Clean Visits</div>
+            <div class="plan-card__tier">Standard AMC (12 Months)</div>
+            <div class="plan-card__price">₹{{ "{:,.0f}".format(pricing.amc_catalog[1].active_price) }}</div>
+            <div class="plan-card__duration">12 months • 2 Deep Clean Visits</div>
             <a href="{{ url_for('services.amc_plans') }}" class="btn btn--primary btn--sm btn--full">Explore Plans</a>
           </div>
           {% endfor %}
@@ -334,7 +385,7 @@
       <div style="background: white; border: 1px solid var(--cream-300); border-radius: var(--border-radius-xl); padding: var(--space-2xl);" class="reveal stagger-1">
         <div style="color: #FFB800; font-size: 1.1rem; margin-bottom: var(--space-sm);">★★★★★</div>
         <p style="color: var(--charcoal-700); font-size: 0.95rem; line-height: 1.6; margin-bottom: var(--space-lg);">
-          "Booked the one-time deep cleaning for our Faber chimney. The technician arrived on time with proper degreasers and restored full suction. Fixed ₹299 rate was exactly as promised."
+          "Booked the deep cleaning for our Faber chimney. The technician arrived on time with proper degreasers and restored full suction. Pricing was completely transparent as shown."
         </p>
         <div>
           <strong style="display: block; color: var(--charcoal-900);">Jignesh Patel</strong>
@@ -356,7 +407,7 @@
       <div style="background: white; border: 1px solid var(--cream-300); border-radius: var(--border-radius-xl); padding: var(--space-2xl);" class="reveal stagger-3">
         <div style="color: #FFB800; font-size: 1.1rem; margin-bottom: var(--space-sm);">★★★★★</div>
         <p style="color: var(--charcoal-700); font-size: 0.95rem; line-height: 1.6; margin-bottom: var(--space-lg);">
-          "Bought an Elica Filterless chimney through their marketplace with the old chimney exchange discount. Free installation was completed the next afternoon by Sobhraj Enterprise team."
+          "Bought an Elica Filterless chimney through their marketplace with the old chimney exchange discount. Free installation was completed the next afternoon by Shobhraj Enterprise Pvt Ltd team."
         </p>
         <div>
           <strong style="display: block; color: var(--charcoal-900);">Amit Trivedi</strong>

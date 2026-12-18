@@ -15,6 +15,33 @@
 
 <section class="section">
   <div class="container">
+    {% if amc_summaries %}
+    <div style="background: white; border-radius: var(--border-radius-lg); border: 1px solid var(--cream-300); margin-bottom: var(--space-xl); padding: var(--space-xl);">
+      <h3 style="margin-bottom: var(--space-xs);">AMC Validity &amp; Included Services</h3>
+      <p style="font-size: 0.88rem; color: var(--steel-400); margin-bottom: var(--space-lg);">
+        Each newly purchased AMC is valid for 12 months from its booking/activation date. Included services must be scheduled and completed within the 12-month validity period.
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-md);">
+        {% for amc in amc_summaries %}
+        <div style="border: 1px solid var(--cream-300); border-radius: var(--border-radius); padding: var(--space-md); background: var(--cream-100);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+            <strong>{{ amc.plan_name }} ({{ amc.order_id }})</strong>
+            <span class="badge {% if amc.status == 'Active' %}badge--confirmed{% elif amc.status == 'Expired' %}badge--cancelled{% else %}badge--completed{% endif %}">{{ amc.status }}</span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--charcoal-700); line-height: 1.6;">
+            <div><strong>Start Date:</strong> {{ amc.activation_date }}</div>
+            <div><strong>Expiry Date:</strong> {{ amc.expiry_date }}</div>
+            <div><strong>Total:</strong> {{ amc.total_services }} | <strong>Completed:</strong> {{ amc.completed_services }} | <strong>Remaining:</strong> {{ amc.remaining_services }}</div>
+          </div>
+          {% if amc.can_book_visit %}
+          <a href="{{ url_for('services.book_service', type='amc_visit', amc_ref=amc.order_id) }}" class="btn btn--primary btn--sm" style="margin-top: var(--space-sm);">Schedule Included Visit</a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
     {% if bookings %}
     <div class="table-wrapper">
       <table class="data-table">

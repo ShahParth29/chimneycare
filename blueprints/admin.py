@@ -280,7 +280,7 @@ def delete_promo_code(promo_id): return _del("promo_codes", promo_id, "admin.pro
 def format_booking_whatsapp(b):
     cust_name = (b.get("profiles") or {}).get("name") or "Customer"
     return (
-        f"*CHIMNEYCARE SERVICE CONFIRMATION*\n(A unit of Sobhraj Enterprise Pvt Ltd)\n========================================\n"
+        f"*CHIMNEYCARE SERVICE CONFIRMATION*\n(A unit of Shobhraj Enterprise Pvt Ltd)\n========================================\n"
         f"Dear *{cust_name}*,\n\nYour kitchen chimney service request has been confirmed!\n\n"
         f"* Service ID: {b.get('service_id') or '—'}\n* Order ID: {b.get('order_id') or '—'}\n"
         f"* Service Type: {str(b.get('type', 'Service')).replace('_', ' ').title()}\n"
@@ -294,7 +294,7 @@ def format_booking_whatsapp(b):
 def format_repair_whatsapp(r):
     cust_name = (r.get("profiles") or {}).get("name") or "Customer"
     return (
-        f"*CHIMNEYCARE REPAIR CONFIRMATION*\n(A unit of Sobhraj Enterprise Pvt Ltd)\n========================================\n"
+        f"*CHIMNEYCARE REPAIR CONFIRMATION*\n(A unit of Shobhraj Enterprise Pvt Ltd)\n========================================\n"
         f"Dear *{cust_name}*,\n\nYour chimney diagnostic & repair job has been scheduled!\n\n"
         f"* Service ID: {r.get('service_id') or '—'}\n* Job Status: {str(r.get('confirmation_status', 'Confirmed')).replace('_', ' ').title()}\n"
         f"* Assigned Technician: {(r.get('technicians') or {}).get('name') or 'Diagnostic Specialist'}\n"

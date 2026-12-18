@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Book a Service{% endblock %}
+{% block title %}Book a Service — {{ business_name }}{% endblock %}
 
 {% block content %}
 <section class="page-header">
@@ -15,55 +15,121 @@
 
 <section class="section">
   <div class="container container--narrow">
+    {% if pricing.offer_active %}
+    <div style="background: var(--charcoal-800); color: var(--cream-100); border-radius: var(--border-radius-lg); padding: var(--space-md) var(--space-lg); margin-bottom: var(--space-lg); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+      <strong style="color: var(--orange-300);">🎉 {{ pricing.offer_headline }}</strong>
+      <small style="color: var(--steel-300);">Offer prices apply automatically at checkout</small>
+    </div>
+    {% endif %}
+
     <div style="background: white; border-radius: var(--border-radius-xl); padding: var(--space-3xl); border: 1px solid var(--cream-300);">
       <form method="post" action="{{ url_for('services.book_service') }}" data-validate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <div class="form-group">
           <label class="form-label">Service Type</label>
-          <div style="display: flex; gap: var(--space-md); flex-wrap: wrap;">
-            <label class="form-checkbox" style="flex: 1; min-width: 200px; padding: var(--space-md); border: 2px solid var(--cream-300); border-radius: var(--border-radius); cursor: pointer; transition: border-color 0.2s;">
-              <input type="radio" name="service_type" value="one_time" 
-                     {% if service_type == 'one_time' %}checked{% endif %} required
-                     onchange="togglePlanSelector(this.value)">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--space-md);">
+            <label class="form-checkbox" style="padding: var(--space-md); border: 2px solid var(--cream-300); border-radius: var(--border-radius); cursor: pointer;">
+              <input type="radio" name="service_type" value="normal_cleaning"
+                     {% if service_type == 'normal_cleaning' %}checked{% endif %} required
+                     onchange="updateBookingSummary()">
               <div>
-                <strong>One-Time Cleaning</strong><br>
-                <small style="color: var(--steel-300);">Single deep cleaning session</small>
+                <strong>Normal Cleaning</strong><br>
+                <small style="color: var(--steel-400);">
+                  ₹{{ "{:,.0f}".format(pricing.cleaning_services.normal_cleaning.active_price) }}
+                  {% if pricing.offer_active %}<s style="color: var(--steel-300);">₹{{ "{:,.0f}".format(pricing.cleaning_services.normal_cleaning.regular_price) }}</s>{% endif %}
+                </small>
               </div>
             </label>
-            <label class="form-checkbox" style="flex: 1; min-width: 200px; padding: var(--space-md); border: 2px solid var(--cream-300); border-radius: var(--border-radius); cursor: pointer; transition: border-color 0.2s;">
-              <input type="radio" name="service_type" value="amc" 
+
+            <label class="form-checkbox" style="padding: var(--space-md); border: 2px solid var(--cream-300); border-radius: var(--border-radius); cursor: pointer;">
+              <input type="radio" name="service_type" value="deep_cleaning"
+                     {% if service_type == 'deep_cleaning' %}checked{% endif %}
+                     onchange="updateBookingSummary()">
+              <div>
+                <strong>Deep Cleaning</strong><br>
+                <small style="color: var(--steel-400);">
+                  ₹{{ "{:,.0f}".format(pricing.cleaning_services.deep_cleaning.active_price) }}
+                  {% if pricing.offer_active %}<s style="color: var(--steel-300);">₹{{ "{:,.0f}".format(pricing.cleaning_services.deep_cleaning.regular_price) }}</s>{% endif %}
+                </small>
+              </div>
+            </label>
+
+            <label class="form-checkbox" style="padding: var(--space-md); border: 2px solid var(--cream-300); border-radius: var(--border-radius); cursor: pointer;">
+              <input type="radio" name="service_type" value="amc"
                      {% if service_type == 'amc' %}checked{% endif %}
-                     onchange="togglePlanSelector(this.value)">
+                     onchange="updateBookingSummary()">
               <div>
-                <strong>AMC Plan</strong><br>
-                <small style="color: var(--steel-300);">Scheduled maintenance contract</small>
+                <strong>New AMC Plan</strong><br>
+                <small style="color: var(--steel-400);">12-month maintenance contract</small>
               </div>
             </label>
+
+            {% if amc_summaries %}
+            <label class="form-checkbox" style="padding: var(--space-md); border: 2px solid var(--cream-300); border-radius: var(--border-radius); cursor: pointer;">
+              <input type="radio" name="service_type" value="amc_visit"
+                     {% if service_type == 'amc_visit' %}checked{% endif %}
+                     onchange="updateBookingSummary()">
+              <div>
+                <strong>Book AMC Visit</strong><br>
+                <small style="color: var(--steel-400);">Use an included AMC service</small>
+              </div>
+            </label>
+            {% endif %}
           </div>
         </div>
 
         <div id="plan-selector" class="form-group" style="{% if service_type != 'amc' %}display:none;{% endif %}">
-          <label class="form-label" for="plan_id">Select AMC Plan</label>
-          <select name="plan_id" id="plan_id" class="form-select">
+          <label class="form-label" for="plan_id">Select AMC Plan (12-Month Validity)</label>
+          <select name="plan_id" id="plan_id" class="form-select" onchange="updateBookingSummary()">
             <option value="">Choose a plan...</option>
             {% for plan in amc_plans %}
-            <option value="{{ plan.id }}" {% if plan_id == plan.id %}selected{% endif %}>
-              {{ plan.tier }} — ₹{{ "{:,.0f}".format(plan.price) }} / {{ plan.duration_months }} months ({{ plan.visits_included }} visits)
+            <option value="{{ plan.id }}"
+                    data-name="{{ plan.display_name or plan.tier }}"
+                    data-price="{{ plan.active_price | int }}"
+                    data-regular="{{ plan.regular_price | int }}"
+                    data-visits="{{ plan.visits_included }}"
+                    {% if plan_id == plan.id %}selected{% endif %}>
+              {{ plan.display_name or plan.tier }} — ₹{{ "{:,.0f}".format(plan.active_price) }}
+              {% if plan.offer_active %}(Reg ₹{{ "{:,.0f}".format(plan.regular_price) }}){% endif %}
+              / 12 months ({{ plan.visits_included }} visit{{ 's' if plan.visits_included != 1 else '' }})
+            </option>
+            {% endfor %}
+          </select>
+          <small style="color: var(--steel-400); display: block; margin-top: 6px;">
+            Starts on booking/confirmation date and remains valid for 12 months. Included services must be scheduled and completed within this period.
+          </small>
+        </div>
+
+        {% if amc_summaries %}
+        <div id="amc-visit-selector" class="form-group" style="{% if service_type != 'amc_visit' %}display:none;{% endif %}">
+          <label class="form-label" for="amc_ref">Select Active AMC Subscription</label>
+          <select name="amc_ref" id="amc_ref" class="form-select" onchange="updateBookingSummary()">
+            <option value="">Choose your AMC...</option>
+            {% for amc in amc_summaries %}
+            <option value="{{ amc.order_id }}"
+                    {% if amc_ref == amc.order_id %}selected{% endif %}
+                    {% if not amc.can_book_visit %}disabled{% endif %}>
+              {{ amc.order_id }} — {{ amc.plan_name }} (Valid till {{ amc.expiry_date }} | {{ amc.bookable_services }}/{{ amc.total_services }} bookable)
+              {% if amc.is_expired %}[Expired]{% elif not amc.can_book_visit %}[No visits left]{% endif %}
             </option>
             {% endfor %}
           </select>
         </div>
+        {% endif %}
 
         <div class="form-group">
-          <label class="form-label">Labour / Service Charge</label>
-          <div style="background: var(--cream-100); border: 1px solid var(--cream-300); border-radius: var(--border-radius); padding: var(--space-md); display: flex; align-items: center; justify-content: space-between;">
+          <label class="form-label">Order &amp; Price Summary</label>
+          <div style="background: var(--cream-100); border: 1px solid var(--cream-300); border-radius: var(--border-radius); padding: var(--space-md); display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap;">
             <div>
-              <span id="labour-desc" style="font-size: 0.9rem; font-weight: 600; color: var(--charcoal-800);">One-Time Deep Cleaning Fixed Labour</span><br>
-              <small style="color: var(--steel-400);">Fixed company rate — no hidden fees</small>
+              <span id="summary-title" style="font-size: 0.95rem; font-weight: 600; color: var(--charcoal-800);">Normal Cleaning</span><br>
+              <small id="summary-sub" style="color: var(--steel-400);">All-inclusive service &amp; labour charge</small>
             </div>
-            <div id="labour-amount" style="font-size: 1.15rem; font-weight: 700; color: var(--orange-600);">
-              ₹299
+            <div style="text-align: right;">
+              <div id="summary-amount" style="font-size: 1.25rem; font-weight: 700; color: var(--orange-600);">
+                ₹{{ "{:,.0f}".format(pricing.cleaning_services.normal_cleaning.active_price) }}
+              </div>
+              <small id="summary-regular" style="color: var(--steel-400); text-decoration: line-through;"></small>
             </div>
           </div>
         </div>
@@ -77,7 +143,7 @@
         <div style="background: var(--success-bg); border: 1px solid var(--success); border-radius: var(--border-radius); padding: var(--space-md); margin-bottom: var(--space-xl); display: flex; align-items: center; gap: var(--space-sm);">
           <span style="font-size: 1.2rem;">⚡</span>
           <span style="font-size: 0.9rem; color: var(--success);">
-            <strong>Instant confirmation</strong> — your booking will be confirmed immediately upon submission.
+            <strong>Instant confirmation</strong> — your booking is confirmed immediately upon submission by {{ business_name }}.
           </span>
         </div>
 
@@ -89,21 +155,68 @@
 
 {% block extra_js %}
 <script>
-function togglePlanSelector(type) {
-  const planSelector = document.getElementById('plan-selector');
-  const labourDesc = document.getElementById('labour-desc');
-  const labourAmount = document.getElementById('labour-amount');
+const PRICING_DATA = {
+  offerActive: {{ 'true' if pricing.offer_active else 'false' }},
+  normal_cleaning: {
+    title: 'Normal Cleaning',
+    active: {{ pricing.cleaning_services.normal_cleaning.active_price | int }},
+    regular: {{ pricing.cleaning_services.normal_cleaning.regular_price | int }},
+    sub: 'Standard filter & exterior cleaning (labour included)'
+  },
+  deep_cleaning: {
+    title: 'Deep Cleaning',
+    active: {{ pricing.cleaning_services.deep_cleaning.active_price | int }},
+    regular: {{ pricing.cleaning_services.deep_cleaning.regular_price | int }},
+    sub: 'Full disassembly, chemical degreasing & duct cleaning (labour included)'
+  }
+};
 
-  if (type === 'amc') {
-    planSelector.style.display = 'block';
-    if (labourDesc) labourDesc.textContent = 'AMC Plan Labour (Included in Subscription)';
-    if (labourAmount) labourAmount.textContent = '₹0 (Included)';
-  } else {
-    planSelector.style.display = 'none';
-    if (labourDesc) labourDesc.textContent = 'One-Time Deep Cleaning Fixed Labour';
-    if (labourAmount) labourAmount.textContent = '₹299';
+function updateBookingSummary() {
+  const selected = document.querySelector('input[name="service_type"]:checked');
+  const type = selected ? selected.value : 'normal_cleaning';
+  const planSelector = document.getElementById('plan-selector');
+  const visitSelector = document.getElementById('amc-visit-selector');
+  const titleEl = document.getElementById('summary-title');
+  const subEl = document.getElementById('summary-sub');
+  const amountEl = document.getElementById('summary-amount');
+  const regEl = document.getElementById('summary-regular');
+
+  if (planSelector) planSelector.style.display = (type === 'amc') ? 'block' : 'none';
+  if (visitSelector) visitSelector.style.display = (type === 'amc_visit') ? 'block' : 'none';
+
+  if (type === 'normal_cleaning' || type === 'deep_cleaning') {
+    const item = PRICING_DATA[type];
+    titleEl.textContent = item.title;
+    subEl.textContent = item.sub;
+    amountEl.textContent = '₹' + item.active.toLocaleString('en-IN');
+    regEl.textContent = (PRICING_DATA.offerActive && item.regular > item.active)
+      ? 'Regular: ₹' + item.regular.toLocaleString('en-IN') : '';
+  } else if (type === 'amc') {
+    const select = document.getElementById('plan_id');
+    const opt = select && select.options[select.selectedIndex];
+    if (opt && opt.value) {
+      const price = Number(opt.dataset.price || 0);
+      const reg = Number(opt.dataset.regular || 0);
+      titleEl.textContent = opt.dataset.name + ' (12 Months)';
+      subEl.textContent = opt.dataset.visits + ' included visits • Valid 12 months from today';
+      amountEl.textContent = '₹' + price.toLocaleString('en-IN');
+      regEl.textContent = (PRICING_DATA.offerActive && reg > price)
+        ? 'Regular: ₹' + reg.toLocaleString('en-IN') : '';
+    } else {
+      titleEl.textContent = 'Select an AMC Plan';
+      subEl.textContent = '12-month validity from booking date';
+      amountEl.textContent = '—';
+      regEl.textContent = '';
+    }
+  } else if (type === 'amc_visit') {
+    titleEl.textContent = 'AMC Included Service Visit';
+    subEl.textContent = 'Covered under your active 12-month AMC subscription';
+    amountEl.textContent = '₹0 (Included)';
+    regEl.textContent = '';
   }
 }
+
+document.addEventListener('DOMContentLoaded', updateBookingSummary);
 </script>
 {% endblock %}
 {% endblock %}
