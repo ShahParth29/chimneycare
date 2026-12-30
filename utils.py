@@ -91,7 +91,9 @@ def admin_required(f):
         if not u:
             flash("Please log in to continue.", "warning")
             return redirect(url_for("auth.admin_login"))
-        if u.get("role") != "admin": abort(403)
+        if u.get("role") != "admin":
+            flash("Please log in with an administrator account to access the Admin Portal.", "warning")
+            return redirect(url_for("auth.admin_login"))
         return f(*a, **kw)
     return dec
 

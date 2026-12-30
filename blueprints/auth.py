@@ -32,8 +32,8 @@ def login():
         if udata.get("role") == "admin":
             sb.auth.sign_out()
             session.clear()
-            flash("Administrator accounts cannot log into Customer Portal. Please use the Admin Portal.", "error")
-            return render_template("auth/login.html"), 403
+            flash("Administrator accounts must sign in through the Admin Portal.", "info")
+            return redirect(url_for("auth.admin_login"))
 
         defense_manager.record_auth_success(ip)
         session["user"] = {"id": uid, "email": email, "name": udata.get("name", ""), "role": udata.get("role", "customer"), "phone": udata.get("phone", "")}
@@ -116,7 +116,7 @@ def admin_login():
             defense_manager.record_auth_failure(ip)
             flash("Access denied. Admin accounts only.", "error")
             sb.auth.sign_out()
-            return render_template("admin/login.html"), 403
+            return render_template("admin/login.html"), 401
 
         udata = prof[0]
         if os.environ.get("ADMIN_2FA_ENABLED", "true").lower() in ("true", "1", "yes"):

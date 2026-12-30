@@ -154,60 +154,64 @@ def book_service():
     db_type = "one_time"
     extra_confirmation = ""
 
-    if service_type in ("normal_cleaning", "deep_cleaning"):
-        cleaning_info = get_cleaning_pricing(service_type)
-        labour_charge = cleaning_info["active_price"]
-        plan_id = None
-        notes = f"[{cleaning_info['name']}] {notes}".strip()
-        extra_confirmation = f"Service: {cleaning_info['name']} (₹{labour_charge:,.0f})."
-    elif service_type == "amc":
-        if not plan_id:
-            flash("Please select an AMC subscription plan.", "error")
-            return redirect(url_for("services.book_service", type="amc"))
-        plan_res = admin_sb.table("amc_plans").select("*").eq("id", plan_id).eq("active", True).execute()
-        if not plan_res.data:
-            flash("Selected AMC plan is invalid or inactive.", "error")
-            return redirect(url_for("services.book_service", type="amc"))
-        enriched_plan = enrich_amc_plan(plan_res.data[0])
-        db_type = "amc"
-        labour_charge = enriched_plan["active_price"]
-        notes = f"[{enriched_plan['display_name']} | 12-Month Validity] {notes}".strip()
-        extra_confirmation = (
-            f"Plan: {enriched_plan['display_name']} (₹{labour_charge:,.0f}), "
-            "valid for 12 months from today's booking date."
-        )
-    else:
-        # Book an included service visit under an active AMC
-        amc_summaries = _active_amc_summaries()
-        target_amc = next((s for s in amc_summaries if s["order_id"] == amc_ref), None)
-        if not target_amc:
-            flash("Please select a valid AMC subscription.", "error")
-            return redirect(url_for("services.book_service", type="amc_visit"))
-        if target_amc["is_expired"]:
-            flash(
-                f"AMC {amc_ref} expired on {target_amc['expiry_date']}. "
-                "New service bookings outside the 12-month validity period are not allowed. "
-                "Please contact support for exceptional admin review.",
-                "error",
-            )
-            return redirect(url_for("services.book_service", type="amc_visit"))
-        if not target_amc["can_book_visit"]:
-            flash(
-                f"All {target_amc['total_services']} included services for AMC {amc_ref} "
-                "have already been completed or scheduled.",
-                "error",
-            )
-            return redirect(url_for("services.book_service", type="amc_visit"))
-        db_type = "cleaning"
-        plan_id = target_amc["plan_id"]
-        labour_charge = 0.0
-        notes = f"[AMC_REF:{amc_ref}] {notes}".strip()
-        extra_confirmation = f"AMC Visit under {amc_ref} ({target_amc['plan_name']})."
-
-    order_id = generate_booking_id()
-    service_id = generate_service_id()
-
     try:
+        if service_type in ("normal_cleaning", "deep_cleaning"):
+            cleaning_info = get_cleaning_pricing(service_type)
+            labour_charge = cleaning_info["active_price"]
+            plan_id = None
+            notes = f"[{cleaning_info['name']}] {notes}".strip()
+            extra_confirmation = f"Service: {cleaning_info['name']} (₹{labour_charge:,.0f})."
+        elif service_type == "amc":
+            if not plan_id:
+                flash("Please select an AMC subscription plan.", "error")
+                return redirect(url_for("services.book_service", type="amc"))
+            import re
+            if not re.match(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", plan_id):
+                flash("Selected AMC plan is invalid.", "error")
+                return redirect(url_for("services.book_service", type="amc"))
+            plan_res = admin_sb.table("amc_plans").select("*").eq("id", plan_id).eq("active", True).execute()
+            if not plan_res.data:
+                flash("Selected AMC plan is invalid or inactive.", "error")
+                return redirect(url_for("services.book_service", type="amc"))
+            enriched_plan = enrich_amc_plan(plan_res.data[0])
+            db_type = "amc"
+            labour_charge = enriched_plan["active_price"]
+            notes = f"[{enriched_plan['display_name']} | 12-Month Validity] {notes}".strip()
+            extra_confirmation = (
+                f"Plan: {enriched_plan['display_name']} (₹{labour_charge:,.0f}), "
+                "valid for 12 months from today's booking date."
+            )
+        else:
+            # Book an included service visit under an active AMC
+            amc_summaries = _active_amc_summaries()
+            target_amc = next((s for s in amc_summaries if s["order_id"] == amc_ref), None)
+            if not target_amc:
+                flash("Please select a valid AMC subscription.", "error")
+                return redirect(url_for("services.book_service", type="amc_visit"))
+            if target_amc["is_expired"]:
+                flash(
+                    f"AMC {amc_ref} expired on {target_amc['expiry_date']}. "
+                    "New service bookings outside the 12-month validity period are not allowed. "
+                    "Please contact support for exceptional admin review.",
+                    "error",
+                )
+                return redirect(url_for("services.book_service", type="amc_visit"))
+            if not target_amc["can_book_visit"]:
+                flash(
+                    f"All {target_amc['total_services']} included services for AMC {amc_ref} "
+                    "have already been completed or scheduled.",
+                    "error",
+                )
+                return redirect(url_for("services.book_service", type="amc_visit"))
+            db_type = "cleaning"
+            plan_id = target_amc["plan_id"]
+            labour_charge = 0.0
+            notes = f"[AMC_REF:{amc_ref}] {notes}".strip()
+            extra_confirmation = f"AMC Visit under {amc_ref} ({target_amc['plan_name']})."
+
+        order_id = generate_booking_id()
+        service_id = generate_service_id()
+
         booking_data = {
             "customer_id": user["id"],
             "type": db_type,
@@ -234,8 +238,8 @@ def book_service():
             return redirect(url_for("services.my_bookings"))
         flash("Unable to create booking at this time.", "error")
     except Exception as e:
-        logger.error(f"Booking error for {user.get('id')}: {e}")
-        flash("An error occurred while creating your booking.", "error")
+        logger.error(f"Booking error for {user.get('id')}: {e}", exc_info=True)
+        flash("An error occurred while creating your booking. Please try again.", "error")
     return redirect(url_for("services.book_service"))
 
 @services_bp.route("/services/my-bookings")

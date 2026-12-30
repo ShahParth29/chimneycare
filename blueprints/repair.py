@@ -104,3 +104,33 @@ def technician_profile(tech_id):
         logger.error(f"Technician profile error {tid}: {e}")
         flash("Unable to load technician profile.", "error")
         return redirect(url_for("services.dashboard"))
+
+
+@repair_bp.route("/repair/job/<job_id>")
+@login_required
+def job_detail(job_id):
+    """View a single customer repair job with parts breakdown and revealed technician."""
+    uid, jid = session["user"]["id"], sanitize_string(job_id, 60)
+    try:
+        sb = get_admin_client()
+        res = sb.table("repair_jobs").select("*, technicians(*)").eq("id", jid).eq("customer_id", uid).execute()
+        if not res.data:
+            flash("Repair job not found.", "error")
+            return redirect(url_for("services.dashboard"))
+
+        job = res.data[0]
+        parts = []
+        part_ids = job.get("part_ids") or []
+        if part_ids:
+            parts_res = sb.table("repair_parts").select("id, name, price").in_("id", part_ids).execute()
+            parts = parts_res.data or []
+
+        tech = job.get("technicians")
+        if tech and not tech.get("reveal_status"):
+            tech = None
+
+        return render_template("repair/job_detail.html", job=job, parts=parts, technician=tech)
+    except Exception as e:
+        logger.error(f"Repair job detail error {jid}: {e}")
+        flash("Unable to load repair job details.", "error")
+        return redirect(url_for("services.dashboard"))

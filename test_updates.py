@@ -131,6 +131,28 @@ class ChimneyCareUpdatesTests(unittest.TestCase):
             inserted = fake_sb.table.return_value.insert.call_args[0][0]
             self.assertEqual(inserted["labour_charge"], 1299.0)
 
+    def test_invalid_amc_plan_id_does_not_500(self):
+        fake_sb = MagicMock()
+        with self.client.session_transaction() as sess:
+            sess["user"] = {"id": "cust-1", "email": "c@example.com", "name": "Test User", "role": "customer", "phone": ""}
+        with patch("blueprints.services.get_admin_client", return_value=fake_sb):
+            res = self.client.post("/services/book", data={"service_type": "amc", "plan_id": "not-a-uuid"})
+            self.assertEqual(res.status_code, 302)
+
+    def test_dashboard_with_repair_job_builds_job_detail_url(self):
+        fake_sb = MagicMock()
+        fake_sb.table.return_value.select.return_value.eq.return_value.order.return_value.execute.return_value = MagicMock(data=[])
+        fake_sb.table.return_value.select.return_value.eq.return_value.order.return_value.limit.return_value.execute.side_effect = [
+            MagicMock(data=[{"id": "job-1", "service_id": "CC-SVC-000001", "confirmation_status": "pending", "technicians": None, "total_cost": 350, "created_at": "2026-12-30T10:00:00Z"}]),
+            MagicMock(data=[]),
+        ]
+        with self.client.session_transaction() as sess:
+            sess["user"] = {"id": "cust-1", "email": "c@example.com", "name": "Test User", "role": "customer", "phone": ""}
+        with patch("blueprints.services.get_admin_client", return_value=fake_sb):
+            res = self.client.get("/dashboard")
+            self.assertEqual(res.status_code, 200)
+            self.assertIn("/repair/job/job-1", res.get_data(as_text=True))
+
 
 if __name__ == "__main__":
     unittest.main()
